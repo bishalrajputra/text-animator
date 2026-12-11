@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Text Animator - 7 Horse Studio</title>
+<style>
+  :root{--bg:#0f1218;--panel:#171b24;--panel2:#1e2330;--line:#2a3142;--txt:#e8ecf4;--dim:#9aa3b5;--acc:#4f7cff;--ok:#2bc48a;--warn:#ffb020;--bad:#ff5d5d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.4 "Segoe UI","Nirmala UI",system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line);background:#121621}
+  header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
+  header .sub{color:var(--dim);font-size:13px}
+  header .sp{flex:1}
+  main{flex:1;display:grid;grid-template-columns:430px 1fr 330px;min-height:0}
+  .col{overflow:auto;padding:14px 16px 40px}
+  .col.left{border-right:1px solid var(--line);background:var(--panel)}
+  .col.right{border-left:1px solid var(--line);background:var(--panel)}
+  h2{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);margin:18px 0 8px;font-weight:700}
+  h2:first-child{margin-top:4px}
+  label.f{display:block;margin:8px 0 4px;color:var(--dim);font-size:12.5px}
+  textarea,input[type=text],select{width:100%;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:15px}
+  textarea{resize:vertical;min-height:44px;font-family:"Nirmala UI","Segoe UI",sans-serif}
+  textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .grid.three{grid-template-columns:1fr 1fr 1fr}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 8px;font:inherit;font-size:12.5px;cursor:pointer;text-align:left;line-height:1.25}
+  .chip:hover{border-color:#44506a}
+  .chip.on{border-color:var(--acc);background:#1d2a4d;box-shadow:inset 0 0 0 1px var(--acc)}
+  .row{display:flex;gap:8px;align-items:center}
+  .row > *{flex:1}
+  .slider{display:grid;grid-template-columns:110px 1fr 52px;gap:8px;align-items:center;margin:6px 0}
+  .slider span{color:var(--dim);font-size:12.5px}
+  .slider output{text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px}
+  input[type=range]{width:100%;accent-color:var(--acc)}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:6px}
+  .checks label{display:flex;gap:7px;align-items:center;font-size:13px;cursor:pointer}
+  .colors{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .colors label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--dim);align-items:center}
+  input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:2px;cursor:pointer}
+  .swatches{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .sw{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:4px 10px 4px 5px;cursor:pointer;font-size:12px;color:var(--txt)}
+  .sw i{width:14px;height:14px;border-radius:50%;display:inline-block}
+  .sw:hover{border-color:#44506a}
+  .center{display:flex;flex-direction:column;align-items:center;min-height:0;padding:14px;gap:10px}
+  #stageWrap{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;overflow:hidden;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  #bgLayer{position:absolute;inset:0}
+  #bgLayer.checker{background:repeating-conic-gradient(#3a3f4b 0 25%,#2c303a 0 50%) 0 0/32px 32px}
+  #bgLayer video,#bgLayer img{width:100%;height:100%;object-fit:cover;display:block}
+  #frame{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:transparent;pointer-events:none}
+  #safe{position:absolute;inset:0;pointer-events:none}
+  .transport{display:flex;align-items:center;gap:10px;width:100%;max-width:760px}
+  .transport input[type=range]{flex:1}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:#44506a}
+  .btn.big{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;font-size:15px;padding:12px 14px;width:100%}
+  .btn.big:disabled{opacity:.5;cursor:wait}
+  .btn.small{padding:4px 9px;font-size:12px}
+  .time{font-variant-numeric:tabular-nums;color:var(--dim);font-size:12.5px;min-width:86px;text-align:right}
+  .viewopts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;color:var(--dim);font-size:12.5px}
+  .viewopts select{width:auto;font-size:12.5px;padding:5px 8px}
+  .note{font-size:12px;color:var(--dim);margin-top:6px}
+  .warn{color:var(--warn)}
+  .bar{height:8px;background:var(--panel2);border-radius:6px;overflow:hidden;margin-top:10px;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#7aa2ff);transition:width .3s}
+  #status{font-size:13px;margin-top:8px;min-height:20px;word-break:break-word}
+  #status.ok{color:var(--ok)} #status.bad{color:var(--bad)}
+  .list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12.5px}
+  .item b{display:block;font-weight:600;word-break:break-all}
+  .item small{color:var(--dim)}
+  .item .row{margin-top:5px;gap:6px}
+  .item .row > *{flex:none}
+  @media (max-width:1350px){ main{grid-template-columns:360px 1fr 280px} }
+  @media (max-width:1050px){ main{grid-template-columns:320px 1fr 240px} .grid.three{grid-template-columns:1fr 1fr} header .sub:first-of-type{display:none} }
+  kbd{background:#2a3142;border-radius:4px;padding:0 5px;font-size:11.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Text Animator</h1>
+  <span class="sub">Type text, pick a look and animation, render a transparent video for Premiere.</span>
+  <span class="sp"></span>
+  <span class="sub" id="fitInfo"></span>
+</header>
+<main>
+  <!-- LEFT: text + look -->
+  <section class="col left">
+    <h2>1 · Text <span style="text-transform:none;letter-spacing:0">(Nepali or English; leave a box empty to hide it; Enter = new line)</span></h2>
+    <label class="f">Top line (small)</label>
+    <textarea id="top" rows="1"></textarea>
+    <label class="f">Main line (big)</label>
+    <textarea id="main" rows="2"></textarea>
+    <label class="f">Button / pill line</label>
+    <textarea id="pill" rows="1"></textarea>
+    <div class="checks"><label><input type="checkbox" id="nepDigits"> Show numbers in Nepali (1,299 → १,२९९)</label></div>
+
+    <h2>2 · Look</h2>
+    <div class="grid" id="styleGrid"></div>
+
+    <h2>3 · Animation in</h2>
+    <div class="grid" id="inGrid"></div>
+    <h2>Animation out</h2>
+    <div class="grid three" id="outGrid"></div>
+    <div class="slider"><span>Speed</span><input type="range" id="speed" min="0.5" max="2" step="0.05"><output id="speedV"></output></div>
+    <div class="checks">
+      <label><input type="checkbox" id="depth"> 3D depth</label>
+      <label><input type="checkbox" id="glow"> Glow</label>
+      <label><input type="checkbox" id="shine"> Light sweep</label>
+      <label><input type="checkbox" id="float"> Gentle float</label>
+      <label><input type="checkbox" id="bar"> Underline bar</label>
+    </div>
+
+    <h2>4 · Colours</h2>
+    <div class="colors">
+      <label><input type="color" id="colMain">Main</label>
+      <label><input type="color" id="colAccent">Accent</label>
+      <label><input type="color" id="colText">Small text</label>
+      <label><input type="color" id="colBox">Box / face</label>
+    </div>
+    <div class="swatches" id="swatches"></div>
+
+    <h2>5 · Fonts, size, position</h2>
+    <label class="f">Main line font</label>
+    <select id="fontMain"></select>
+    <label class="f">Small line + pill font</label>
+    <select id="fontSmall"></select>
+    <div class="note">English-only fonts show Nepali letters in Mukta automatically.</div>
+    <div class="slider"><span>Main size</span><input type="range" id="sizeMain" min="50" max="230" step="1"><output id="sizeMainV"></output></div>
+    <div class="slider"><span>Small size</span><input type="range" id="sizeSmall" min="28" max="120" step="1"><output id="sizeSmallV"></output></div>
+    <div class="slider"><span>Pill size</span><input type="range" id="sizePill" min="28" max="120" step="1"><output id="sizePillV"></output></div>
+    <div class="slider"><span>Height on screen</span><input type="range" id="posY" min="8" max="85" step="0.5"><output id="posYV"></output></div>
+    <div class="row" style="margin-top:4px">
+      <button class="btn small" data-y="24">Top (hook)</button>
+      <button class="btn small" data-y="42">Middle</button>
+      <button class="btn small" data-y="60">Lower</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="chip" id="alignC">Centre</button>
+      <button class="chip" id="alignL">Left</button>
+    </div>
+  </section>
+
+  <!-- CENTRE: preview -->
+  <section class="center">
+    <div id="stageWrap">
+      <div id="stage">
+        <div id="bgLayer" class="checker"></div>
+        <iframe id="frame" title="preview"></iframe>
+        <svg id="safe"></svg>
+      </div>
+    </div>
+    <div class="transport">
+      <button class="btn" id="playBtn" title="Space">❚❚ Pause</button>
+      <button class="btn" id="replayBtn">↺ Replay</button>
+      <input type="range" id="scrub" min="0" max="1000" value="0">
+      <span class="time" id="timeV">0.00 / 0.00 s</span>
+    </div>
+    <div class="viewopts">
+      Preview background
+      <select id="bgSel">
+        <option value="checker">Transparent (checker)</option>
+        <option value="#eef2fa">Light studio</option>
+        <option value="#ffffff">White</option>
+        <option value="#000000">Black</option>
+        <option value="#3a4a6b">Dark blue</option>
+        <option value="file">My photo / video…</option>
+      </select>
+      <input type="file" id="bgFile" accept="image/*,video/*" hidden>
+      <label><input type="checkbox" id="safeChk" checked> Safe-zone guide</label>
+      <span>(the background is only for preview; the video stays transparent)</span>
+    </div>
+  </section>
+
+  <!-- RIGHT: video + render -->
+  <section class="col right">
+    <h2>6 · Video</h2>
+    <label class="f">Size</label>
+    <select id="canvas"></select>
+    <div class="row" style="margin-top:6px">
+      <div><label class="f">Frame rate</label>
+        <select id="fps"><option>25</option><option>30</option><option>24</option><option>50</option><option>60</option></select></div>
+    </div>
+    <div class="slider"><span>Length (s)</span><input type="range" id="duration" min="1.5" max="12" step="0.1"><output id="durationV"></output></div>
+
+    <h2>7 · Render</h2>
+    <label class="f">File name</label>
+    <input type="text" id="fname">
+    <button class="btn big" id="renderBtn" style="margin-top:10px">Render transparent MOV</button>
+    <div class="bar"><i id="prog"></i></div>
+    <div id="status"></div>
+    <div class="note">ProRes 4444 with alpha. Drop it on V2 above your footage in Premiere. Files are never overwritten: a second render gets _v2, _v3...</div>
+    <button class="btn" id="openOut" style="margin-top:8px;width:100%">Open Outputs folder</button>
+
+    <h2>My styles</h2>
+    <div class="row">
+      <select id="styleList"><option value="">- choose a saved style -</option></select>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button class="btn" id="saveStyle">Save current look</button>
+      <button class="btn" id="resetBtn">Reset</button>
+    </div>
+    <div class="note">A saved look keeps colours, fonts, sizes and animation (not the words).</div>
+
+    <h2>Recent renders</h2>
+    <div class="list" id="recent"></div>
+  </section>
+</main>
+
+<script type="module">
+import { buildPage, plan, FONTS, CANVAS, STYLES, ANIM_IN, ANIM_OUT, DEFAULTS } from "/engine.js";
+
+const $ = (id) => document.getElementById(id);
+const ORIGIN = location.origin;
+const SAVE_KEY = "textAnimator.last";
+let S = { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(SAVE_KEY) || "null") || {}) };
+let nameTouched = false;
+
+const PALETTES = {
+  "7H Education": { colMain: "#1f3fae", colAccent: "#f2b81f", colText: "#0f1733", colBox: "#ffffff" },
+  "7H Online": { colMain: "#e6392f", colAccent: "#ffc83d", colText: "#1a1a1a", colBox: "#ffffff" },
+  "Black & Gold": { colMain: "#1b1b1b", colAccent: "#e8b923", colText: "#111111", colBox: "#ffffff" },
+  "Festive Red": { colMain: "#c8102e", colAccent: "#ffcc33", colText: "#3a0a0a", colBox: "#fff8e7" },
+  "Fresh Green": { colMain: "#118a4c", colAccent: "#ffd23f", colText: "#0d2a1b", colBox: "#ffffff" },
+  "Royal Purple": { colMain: "#5b2bbf", colAccent: "#ffb703", colText: "#1b0f33", colBox: "#ffffff" },
+  "Ocean Teal": { colMain: "#0b7f8c", colAccent: "#ff8a3d", colText: "#062a2f", colBox: "#ffffff" },
+};
+const LOOK_KEYS = ["style","animIn","animOut","speed","fontMain","fontSmall","sizeMain","sizeSmall","sizePill","colMain","colAccent","colText","colBox","posY","align","depth","glow","shine","float","bar","nepDigits","canvas","fps","duration"];
+
+// ---------- build controls ----------
+function chips(el, map, key) {
+  el.innerHTML = "";
+  for (const [v, label] of Object.entries(map)) {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = label; b.dataset.v = v;
+    b.onclick = () => { S[key] = v; sync(); };
+    el.appendChild(b);
+  }
+}
+chips($("styleGrid"), STYLES, "style");
+chips($("inGrid"), ANIM_IN, "animIn");
+chips($("outGrid"), ANIM_OUT, "animOut");
+for (const id of ["fontMain", "fontSmall"]) $(id).innerHTML = Object.entries(FONTS).map(([k, f]) => `<option value="${k}">${f[0]}</option>`).join("");
+$("canvas").innerHTML = Object.entries(CANVAS).map(([k, c]) => `<option value="${k}">${c.label}</option>`).join("");
+$("swatches").innerHTML = Object.entries(PALETTES).map(([n, p]) => `<button class="sw" data-p="${n}"><i style="background:${p.colMain}"></i><i style="background:${p.colAccent}"></i>${n}</button>`).join("");
+$("swatches").onclick = (e) => { const b = e.target.closest(".sw"); if (b) { Object.assign(S, PALETTES[b.dataset.p]); sync(); } };
+
+const textIds = ["top", "main", "pill"];
+const rangeIds = ["speed", "sizeMain", "sizeSmall", "sizePill", "posY", "duration"];
+const checkIds = ["depth", "glow", "shine", "float", "bar", "nepDigits"];
+const valIds = ["colMain", "colAccent", "colText", "colBox", "fontMain", "fontSmall", "canvas", "fps"];
+for (const id of textIds) $(id).addEventListener("input", () => { S[id] = $(id).value; S.fit = 1; sync(false); });
+for (const id of rangeIds) $(id).addEventListener("input", () => { S[id] = Number($(id).value); if (id.startsWith("size")) S.fit = 1; sync(false); });
+for (const id of checkIds) $(id).addEventListener("change", () => { S[id] = $(id).checked; if (id === "nepDigits") S.fit = 1; sync(); });
+for (const id of valIds) $(id).addEventListener("input", () => { S[id] = id === "fps" ? Number($(id).value) : $(id).value; if (id.startsWith("font") || id === "canvas") S.fit = 1; sync(false); });
+document.querySelectorAll("[data-y]").forEach((b) => b.onclick = () => { S.posY = Number(b.dataset.y); sync(); });
+$("alignC").onclick = () => { S.align = "center"; sync(); };
+$("alignL").onclick = () => { S.align = "left"; sync(); };
+$("fname").addEventListener("input", () => { nameTouched = true; });
+
+function sync(writeInputs = true) {
+  if (writeInputs) {
+    for (const id of textIds) if ($(id).value !== S[id]) $(id).value = S[id];
+    for (const id of rangeIds) $(id).value = S[id];
+    for (const id of checkIds) $(id).checked = !!S[id];
+    for (const id of valIds) $(id).value = String(S[id]);
+  }
+  $("speedV").textContent = Number(S.speed).toFixed(2) + "x";
+  $("sizeMainV").textContent = S.sizeMain; $("sizeSmallV").textContent = S.sizeSmall; $("sizePillV").textContent = S.sizePill;
+  $("posYV").textContent = Number(S.posY).toFixed(0) + "%";
+  $("durationV").textContent = Number(S.duration).toFixed(1);
+  for (const [el, key] of [[$("styleGrid"), "style"], [$("inGrid"), "animIn"], [$("outGrid"), "animOut"]])
+    el.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c.dataset.v === S[key]));
+  $("alignC").classList.toggle("on", S.align !== "left"); $("alignL").classList.toggle("on", S.align === "left");
+  if (!nameTouched) $("fname").value = "GFX - " + ((S.main || S.top || S.pill || "Text").replace(/\s+/g, " ").trim().slice(0, 40));
+  localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+  schedule();
+}
+
+// ---------- preview ----------
+const frame = $("frame");
+let timer = 0, t = 0, playing = true, last = 0, D = 3.6;
+function schedule() { clearTimeout(timer); timer = setTimeout(rebuild, 120); }
+function rebuild() {
+  const p = plan(S);
+  D = p.D;
+  frame.width = p.cv.w; frame.height = p.cv.h;
+  layoutStage(p.cv);
+  drawSafe(p.cv);
+  frame.srcdoc = buildPage(S, { mode: "preview", fontUrl: (d, f) => `${ORIGIN}/fonts/${d}/${encodeURIComponent(f)}`, emojiUrl: `${ORIGIN}/vendor/seguiemj.ttf`, gsapUrl: `${ORIGIN}/vendor/gsap.min.js` });
+}
+frame.addEventListener("load", () => { if (frame.contentWindow.__tl) frame.contentWindow.__tl.time(Math.min(t, D)); });
+window.addEventListener("message", (e) => {
+  if (e.data?.type !== "measure") return;
+  const p = plan(S);
+  const fit = Math.min(1, (p.maxW) / Math.max(1, e.data.w));
+  const fitR = Math.round(fit * 100) / 100;
+  $("fitInfo").innerHTML = fitR < 1 ? `<span class="warn">Text was wider than the safe zone: auto-fitted to ${Math.round(fitR * 100)}%</span>` : "";
+  if (Math.abs(fitR - (S.fit || 1)) > 0.009) { S.fit = fitR; localStorage.setItem(SAVE_KEY, JSON.stringify(S)); rebuild(); }
+});
+function layoutStage(cv) {
+  const wrap = $("stageWrap").getBoundingClientRect();
+  const sc = Math.min((wrap.height - 4) / cv.h, (wrap.width - 4) / cv.w);
+  $("stage").style.width = cv.w * sc + "px"; $("stage").style.height = cv.h * sc + "px";
+  frame.style.transform = `scale(${sc})`;
+  $("safe").setAttribute("viewBox", `0 0 ${cv.w} ${cv.h}`);
+}
+function drawSafe(cv) {
+  const svg = $("safe");
+  if (!$("safeChk").checked) { svg.innerHTML = ""; return; }
+  if (cv.w === 1080 && cv.h === 1920) {
+    svg.innerHTML = `
+      <rect x="940" y="0" width="140" height="1920" fill="rgba(255,60,60,.13)"/>
+      <rect x="0" y="1540" width="940" height="380" fill="rgba(255,60,60,.13)"/>
+      <rect x="90" y="270" width="850" height="978" fill="none" stroke="#ffd400" stroke-width="4" stroke-dasharray="18 12"/>
+      <text x="100" y="258" fill="#ffd400" font-size="30" font-family="Segoe UI">Key text zone</text>
+      <text x="40" y="1600" fill="#ff8a8a" font-size="30" font-family="Segoe UI">Keep clear (buttons / caption)</text>`;
+  } else {
+    const mx = cv.w * 0.05, my = cv.h * 0.05;
+    svg.innerHTML = `<rect x="${mx}" y="${my}" width="${cv.w - 2 * mx}" height="${cv.h - 2 * my}" fill="none" stroke="#ffd400" stroke-width="4" stroke-dasharray="18 12"/>`;
+  }
+}
+$("safeChk").onchange = () => drawSafe(plan(S).cv);
+window.addEventListener("resize", () => layoutStage(plan(S).cv));
+
+function tick(now) {
+  const dt = last ? (now - last) / 1000 : 0; last = now;
+  if (playing) { t += dt; if (t > D + 0.6) t = 0; }
+  const tl = frame.contentWindow && frame.contentWindow.__tl;
+  if (tl) tl.time(Math.min(t, D));
+  $("scrub").value = Math.round(Math.min(t, D) / D * 1000);
+  $("timeV").textContent = `${Math.min(t, D).toFixed(2)} / ${D.toFixed(2)} s`;
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+const setPlay = (on) => { playing = on; $("playBtn").textContent = on ? "❚❚ Pause" : "▶ Play"; };
+$("playBtn").onclick = () => setPlay(!playing);
+$("replayBtn").onclick = () => { t = 0; setPlay(true); };
+$("scrub").oninput = () => { setPlay(false); t = $("scrub").value / 1000 * D; };
+document.addEventListener("keydown", (e) => { if (e.code === "Space" && !/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); setPlay(!playing); } });
+
+// preview background
+$("bgSel").onchange = () => {
+  const v = $("bgSel").value, bg = $("bgLayer");
+  if (v === "file") { $("bgFile").click(); return; }
+  bg.innerHTML = ""; bg.className = v === "checker" ? "checker" : ""; bg.style.background = v === "checker" ? "" : v;
+};
+$("bgFile").onchange = () => {
+  const f = $("bgFile").files[0]; if (!f) return;
+  const bg = $("bgLayer"); bg.className = ""; bg.style.background = "#000";
+  const url = URL.createObjectURL(f);
+  bg.innerHTML = f.type.startsWith("video") ? `<video src="${url}" autoplay muted loop playsinline></video>` : `<img src="${url}">`;
+};
+
+// ---------- render ----------
+const status = (msg, cls = "") => { $("status").textContent = msg; $("status").className = cls; };
+$("renderBtn").onclick = async () => {
+  $("renderBtn").disabled = true; $("prog").style.width = "2%";
+  status("Starting… (the first render can take a minute)");
+  try {
+    const r = await fetch("/api/render", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ settings: S, name: $("fname").value }) }).then((x) => x.json());
+    if (r.error) throw new Error(r.error);
+    const started = Date.now();
+    while (true) {
+      await new Promise((ok) => setTimeout(ok, 1000));
+      const j = await fetch("/api/job?id=" + r.id).then((x) => x.json());
+      $("prog").style.width = Math.max(3, j.progress || 0) + "%";
+      const secs = Math.round((Date.now() - started) / 1000);
+      if (j.state === "done") { status("Done: " + j.file, "ok"); $("prog").style.width = "100%"; break; }
+      if (j.state === "failed") { status("Render failed. " + (j.log || "").split("\n").filter(Boolean).slice(-4).join(" "), "bad"); break; }
+      status(`Rendering… ${j.progress || 0}%  (${secs} s)`);
+    }
+  } catch (e) { status("Error: " + e.message, "bad"); }
+  $("renderBtn").disabled = false;
+  loadRecent();
+};
+$("openOut").onclick = () => fetch("/api/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+
+async function loadRecent() {
+  const list = await fetch("/api/renders").then((x) => x.json()).catch(() => []);
+  $("recent").innerHTML = list.length ? "" : `<div class="note">No renders yet.</div>`;
+  for (const it of list) {
+    const d = document.createElement("div"); d.className = "item";
+    d.innerHTML = `<b></b><small>${it.day} · ${(it.size / 1048576).toFixed(1)} MB</small><div class="row"><button class="btn small" data-a="show">Show in folder</button><button class="btn small" data-a="edit">Edit again</button></div>`;
+    d.querySelector("b").textContent = it.name;
+    d.querySelector('[data-a="show"]').onclick = () => fetch("/api/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: it.file }) });
+    d.querySelector('[data-a="edit"]').onclick = async () => {
+      const r = await fetch("/api/settings-of", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: it.file }) }).then((x) => x.json());
+      if (r.settings) { S = { ...DEFAULTS, ...r.settings }; nameTouched = true; $("fname").value = r.name; sync(); status("Loaded the settings of " + it.name + ". Change and render again."); }
+    };
+    $("recent").appendChild(d);
+  }
+}
+
+// ---------- my styles ----------
+let saved = [];
+async function loadStyles() {
+  saved = await fetch("/api/styles").then((x) => x.json()).catch(() => []);
+  $("styleList").innerHTML = `<option value="">- choose a saved style -</option>` + saved.map((s, i) => `<option value="${i}"></option>`).join("");
+  [...$("styleList").options].slice(1).forEach((o, i) => o.textContent = saved[i].name);
+}
+$("styleList").onchange = () => {
+  const s = saved[Number($("styleList").value)]; if (!s) return;
+  for (const k of LOOK_KEYS) if (k in s.settings) S[k] = s.settings[k];
+  S.fit = 1; sync();
+};
+$("saveStyle").onclick = async () => {
+  const name = prompt("Name for this look (e.g. 7H Education - Title Card):"); if (!name) return;
+  const look = {}; for (const k of LOOK_KEYS) look[k] = S[k];
+  await fetch("/api/styles", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, settings: look }) });
+  loadStyles(); status("Saved look: " + name, "ok");
+};
+$("resetBtn").onclick = () => { if (confirm("Reset everything to the default 7H Education title card?")) { S = { ...DEFAULTS }; nameTouched = false; sync(); } };
+
+sync(); loadRecent(); loadStyles();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# rendered videos and per-user data stay on the PC
+Outputs/
+_work/
+My Styles/
+*.mov
+# Microsoft's emoji font is read from C:\Windows\Fonts, never shipped
+vendor/seguiemj.ttf
+node_modules/

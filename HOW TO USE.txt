@@ -1,0 +1,40 @@
+TEXT ANIMATOR - type text, get an animated transparent video for Premiere
+=========================================================================
+
+START
+  Double-click "Start Text Animator.bat". A black window opens (keep it open) and the app
+  opens in your browser at http://localhost:5179. Close the black window when you finish.
+
+MAKE A GRAPHIC (1 minute)
+  1  Text: type the Top line (small), Main line (big) and Button/pill line, in Nepali (Unicode)
+     or English. Leave a box empty to hide it. Press Enter for a second line.
+     Tick "Show numbers in Nepali" to turn 1,299 into १,२९९.
+  2  Look: pick one of 8 looks (Title Card, Glass Pill, Solid Card, 3D Bold Words, Neon,
+     Ribbon, Price Tag, Lower Third).
+  3  Animation in (10 kinds) and out (6 kinds), Speed, and extras: 3D depth, Glow,
+     Light sweep, Gentle float, Underline bar.
+  4  Colours: click a brand set (7H Education, 7H Online...) or pick your own.
+  5  Fonts, sizes, height on screen (Top / Middle / Lower buttons), centre or left.
+  6  Video: size (9:16, 16:9, 1:1, 4:5), frame rate (25 for your camera), length.
+  7  Type a file name and click "Render transparent MOV" (about 20 seconds).
+
+  The preview plays all the time. Space = play/pause; drag the bar to check a moment.
+  "Preview background > My photo / video" shows your footage behind the text
+  (only in the preview; the file stays transparent).
+  The yellow dashed box is the key text zone of the platform rules; text that is too wide
+  is shrunk automatically to fit it.
+
+IN PREMIERE
+  Files are in Outputs\<date>\ (button "Open Outputs folder"). They are ProRes 4444 with
+  transparency: import and drop on V2 above the footage. Nothing is ever overwritten:
+  rendering the same name again makes _v2, _v3...
+
+CHANGE A GRAPHIC LATER
+  Recent renders > "Edit again" loads the exact settings of that file. Change the text, render.
+  "Save current look" keeps colours, fonts, sizes and animation as your own style
+  (in the My Styles folder) so every ad looks the same.
+
+FONTS come from E:\CLAUDE EDITING\Library\Fonts. Poppins and the English fonts draw
+Nepali letters in Mukta automatically (correct Nepali digits and joined letters).
+
+NEEDS: Node (installed) and internet only the first time HyperFrames is downloaded (already done on this PC).
