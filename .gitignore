@@ -6,3 +6,12 @@ My Styles/
 # Microsoft's emoji font is read from C:\Windows\Fonts, never shipped
 vendor/seguiemj.ttf
 node_modules/
+
+# Easy Video Editor: uploads, exports and your own music stay on the PC
+Editor Projects/
+Editor Exports/
+_work_editor/
+Free Music/
+Free Sound Effects/
+*.mp4
+

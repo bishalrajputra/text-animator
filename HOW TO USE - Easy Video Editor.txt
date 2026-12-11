@@ -1,0 +1,40 @@
+EASY VIDEO EDITOR - add text, music and sounds to a video, export MP4
+======================================================================
+(A separate app from Text Animator. Both can run at the same time.)
+
+START
+  Double-click "Easy Video Editor" on the Desktop (or "Start Easy Video Editor.bat").
+  A black window opens (keep it open) and the editor opens at http://localhost:5180.
+
+1  VIDEO (left menu)
+   Click or drag your video into the purple box. Phone videos work too.
+   - Cut the start and end: move the red line on the timeline, press "Start here" / "End here".
+   - Shape: 9:16 Reel, 16:9 YouTube, 1:1, 4:5 (chosen automatically from your video).
+   - Fill (crop the edges) or Fit (whole video with blurred sides).
+   - Original sound volume.
+
+2  TEXT
+   Click a style (Title card, Hook words, Word by word, Question, Offer/price, Name tag,
+   Neon sale, Ribbon, Colour card, Call to action). It is added at the red line.
+   On the right: type your words (Nepali or English), change look, colours, font, size,
+   height, animation, and how long it stays.
+   On the timeline: drag a purple block to move it, drag its right edge to make it longer.
+
+3  MUSIC
+   Press ▶ to listen, "Use" to add it. Or "Upload my own music".
+   Set the volume and "Start the song from". Tick "Lower the music when someone talks".
+   The label under each song tells you if it is free, needs a credit in the caption,
+   or needs a licence (Motion Array). Put free songs you download in the "Free Music"
+   folder next to this file and they appear at the top of the list.
+
+4  SOUNDS
+   ▶ to listen, "+ Add" puts the sound at the red line. Drag the orange marks to move them.
+   Your own sounds: "Upload my own sound" or put them in the "Free Sound Effects" folder.
+
+5  EXPORT
+   Type a name at the top and press "Export video". When it is ready you can watch it,
+   Download it, or "Show in folder". Files are in "Editor Exports\<date>\" and are never
+   overwritten (_v2, _v3...). Sound is made social-ready (-14 LUFS).
+
+Your work is kept in the browser: close and open again and it is still there.
+"New" starts a fresh video.

@@ -38,6 +38,26 @@ Opens http://localhost:5179. Renders go to `Outputs\<date>\`.
 Fonts are read from `E:\CLAUDE EDITING\Library\Fonts\Nepali` and `\English` (see `FONT_ROOT`
 in `server.mjs` and the `FONTS` list in `engine.js`). The emoji font is Windows' own Segoe UI Emoji.
 
+## Easy Video Editor (second app)
+
+A simple Canva-style editor for everyday videos, built on the same text engine:
+upload a video, add animated text, background music and sound effects, export an MP4.
+
+- Upload any video, including phone videos (HEVC videos get a light preview copy automatically).
+- Trim the start and end. Choose the shape (9:16, 16:9, 1:1, 4:5), fill or fit with blurred sides,
+  and the original sound volume.
+- 10 text presets using the Text Animator looks. Edit them on the right and drag them on the timeline.
+- Music from the studio library, a `Free Music` folder or your own upload. Each track gets a licence hint,
+  and the music ducks under voices automatically.
+- Sound effects from the library, a `Free Sound Effects` folder or your own upload, placed on the timeline.
+- Export: H.264 MP4 at the chosen size and fps, AAC audio loudness-normalised to -14 LUFS.
+
+```
+Start Easy Video Editor.bat    (or: node editor-server.mjs --open)  ->  http://localhost:5180
+```
+
+Music and SFX are read from `E:\CLAUDE EDITING\Library\Music` and `\SFX` (`LIB` in `editor-server.mjs`).
+
 ## Files
 
 | File | What it does |
@@ -45,6 +65,8 @@ in `server.mjs` and the `FONTS` list in `engine.js`). The emoji font is Windows'
 | `engine.js` | Builds the looks and animations as one HyperFrames page. Shared by the preview and the render. |
 | `app.html` | The app (controls, live preview, render, saved looks) |
 | `server.mjs` | Local server: serves the app and fonts, and renders MOV files with HyperFrames |
+| `editor.html` | Easy Video Editor app (upload, text, music, sounds, timeline, export) |
+| `editor-server.mjs` | Editor server: uploads, library, preview streaming, MP4 export with ffmpeg |
 | `vendor/gsap.min.js` | GSAP 3.15 (GreenSock standard licence) |
 
 Add a look: put a name in `STYLES` and its CSS in `styleCss()` in `engine.js`.
